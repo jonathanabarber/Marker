@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fidel's Marker Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Barlow:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #080f18;
+    color: #ddeeff;
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px 48px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: #0c1824;
+    border: 1px solid #1a2e42;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  /* APP HEADER */
+  .app-header {
+    background: #080f18;
+    padding: 20px 20px 0;
+    text-align: center;
+  }
+  .app-title {
+    font-size: 18px;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #e8f4ff;
+    text-transform: uppercase;
+  }
+  .app-title span { color: #2d7dd2; }
+  .app-sub {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: #3a5a78;
+    letter-spacing: 0.14em;
+    margin-top: 3px;
+    text-transform: uppercase;
+  }
+
+  /* PILL TABS */
+  .tab-bar {
+    display: flex;
+    padding: 14px 16px 0;
+    gap: 8px;
+    background: #080f18;
+    border-bottom: 1px solid #1a2e42;
+    margin-top: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .tab-pill {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    color: #3a5a78;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-pill.active {
+    color: #e8f4ff;
+    border-bottom: 2px solid #2d7dd2;
+    background: #0c1824;
+  }
+
+  /* TAB PANELS */
+  .tab-panel { display: none; padding: 24px 24px 32px; }
+  .tab-panel.active { display: block; }
+
+  /* FIELDS */
+  .divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 16px; }
+  .divider:first-child { margin-top: 0; }
+  .divider-line { flex: 1; height: 1px; background: #1a2e42; }
+  .divider-label {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: #7a9ab8;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+  .field { margin-bottom: 14px; }
+  .field-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  label { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #b8cfe8; font-family: 'DM Mono', monospace; }
+  .unit { font-size: 12px; color: #7a9ab8; font-family: 'DM Mono', monospace; }
+  input {
+    width: 100%;
+    background: #0d1b2a;
+    border: 1px solid #1e3048;
+    border-radius: 7px;
+    color: #e8f4ff;
+    font-size: 22px;
+    font-family: 'DM Mono', monospace;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: #2d7dd2; }
+  input::placeholder { color: #2a3d52; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* BUTTON */
+  .calc-btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 16px;
+    background: #2d7dd2;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .calc-btn:active { background: #1f5fa8; transform: scale(0.98); }
+
+  /* RESULT */
+  .result-box {
+    margin-top: 22px;
+    background: #071220;
+    border: 1px solid #1e3048;
+    border-radius: 10px;
+    padding: 20px 18px;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .eta-label { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #7a9ab8; font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+  .eta-time { font-size: 48px; font-family: 'DM Mono', monospace; color: #2d7dd2; letter-spacing: 0.04em; line-height: 1; margin-bottom: 8px; }
+  .eta-duration { font-size: 13px; color: #7a9ab8; font-family: 'DM Mono', monospace; margin-bottom: 14px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 14px; border-top: 1px solid #1a2e42; }
+  .stat { background: #0c1824; border-radius: 6px; padding: 10px 12px; }
+  .stat-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #7a9ab8; font-family: 'DM Mono', monospace; margin-bottom: 3px; }
+  .stat-value { font-size: 18px; font-family: 'DM Mono', monospace; color: #c8e0f8; }
+  .seg-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid #1a2e42; }
+  .seg-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #4a6a88; font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+  .seg-row { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #111e2a; font-family: 'DM Mono', monospace; }
+  .seg-name { font-size: 11px; color: #6a8aaa; }
+  .seg-val  { font-size: 12px; color: #a8c8e8; }
+
+  /* ERROR */
+  .error-box { margin-top: 14px; padding: 10px 14px; background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 7px; color: #e05555; font-size: 14px; font-family: 'DM Mono', monospace; display: none; }
+  .error-box.show { display: block; }
+
+  /* SETUP STATUS */
+  .setup-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    background: #071828;
+    border: 1px solid #1a3048;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #4a8ac0;
+    letter-spacing: 0.07em;
+    cursor: pointer;
+  }
+  .setup-dot { width: 8px; height: 8px; border-radius: 50%; background: #1a3a5a; flex-shrink: 0; transition: background 0.3s; }
+  .setup-dot.ready { background: #2aaa6a; }
+
+  /* TOGGLES */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 4px; }
+  .toggle-label { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: #b8cfe8; font-family: 'DM Mono', monospace; }
+  .toggle-switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+  .toggle-switch input { display: none; }
+  .toggle-track { position: absolute; inset: 0; background: #1a2e42; border-radius: 13px; cursor: pointer; transition: background 0.2s; }
+  .toggle-track::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; background: #4a6a8a; border-radius: 50%; transition: transform 0.2s, background 0.2s; }
+  .toggle-switch input:checked + .toggle-track { background: #1a3e6a; }
+  .toggle-switch input:checked + .toggle-track::after { transform: translateX(22px); background: #2d7dd2; }
+  .collapsible { overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.3s ease, opacity 0.25s ease; }
+  .collapsible.open { max-height: 320px; opacity: 1; }
+
+  .string-note { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-family: 'DM Mono', monospace; padding: 4px 10px; border-radius: 4px; margin-bottom: 10px; display: inline-block; }
+  .note-lower { background: #0d2a1a; color: #3aaa6a; border: 1px solid #1a5a30; }
+  .note-upper { background: #0d1a2a; color: #3a7add; border: 1px solid #1a3a6a; }
+
+  .clear-btn {
+    width: 100%;
+    margin-top: 28px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid #2a1a1a;
+    border-radius: 8px;
+    color: #5a3a3a;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .clear-btn:hover { border-color: #7a2a2a; color: #e05555; }
+  .clear-btn:active { background: #1a0808; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- APP HEADER -->
+  <div class="app-header">
+    <div class="app-title"><span>Fidel's</span> Marker Calculator</div>
+    <div class="app-sub">Full Circ &mdash; Down Tbg / Up Annulus</div>
+  </div>
+
+  <!-- PILL TABS -->
+  <div class="tab-bar">
+    <button class="tab-pill active" onclick="switchTab('marker')">Marker</button>
+    <button class="tab-pill"        onclick="switchTab('wellbore')">Wellbore</button>
+  </div>
+
+  <!-- ══════════════════════════════════
+       MARKER TAB
+  ══════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-marker">
+
+    <div class="setup-status" onclick="switchTab('wellbore')" title="Tap to configure wellbore">
+      <div class="setup-dot" id="setupDot"></div>
+      <span id="setupText">Wellbore not configured &mdash; tap to set up</span>
+    </div>
+
+    <div class="divider" style="margin-top:0;">
+      <div class="divider-line"></div>
+      <span class="divider-label">Pump</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <div class="field-header"><label>Rate In</label><span class="unit">BPM</span></div>
+        <input type="number" id="pumpIn" inputmode="decimal" placeholder="1.5" step="0.1">
+      </div>
+      <div class="field">
+        <div class="field-header"><label>Rate Out</label><span class="unit">BPM</span></div>
+        <input type="number" id="pumpOut" inputmode="decimal" placeholder="1.5" step="0.1">
+      </div>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Depth &amp; Time</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-header"><label>Current Depth</label><span class="unit">feet</span></div>
+      <input type="number" id="depth" inputmode="decimal" placeholder="12000" step="1">
+    </div>
+
+    <div class="field">
+      <div class="field-header"><label>Time Sent</label><span class="unit">HH:MM AM/PM</span></div>
+      <input type="text" id="timeSent" placeholder="10:30 AM">
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate ETA</button>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="result-box" id="resultBox">
+      <div class="eta-label">Marker Expected At Surface</div>
+      <div class="eta-time" id="etaTime">—</div>
+      <div class="eta-duration" id="etaDuration"></div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-label">Tbg Vol</div><div class="stat-value" id="statTbg">—</div></div>
+        <div class="stat"><div class="stat-label">Ann Vol</div><div class="stat-value" id="statAnn">—</div></div>
+        <div class="stat"><div class="stat-label">Total Circ</div><div class="stat-value" id="statTotal">—</div></div>
+        <div class="stat"><div class="stat-label">Avg Rate</div><div class="stat-value" id="statRate">—</div></div>
+      </div>
+      <div class="seg-list" id="segList"></div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════
+       WELLBORE TAB
+  ══════════════════════════════════ -->
+  <div class="tab-panel" id="tab-wellbore">
+
+    <!-- CASING -->
+    <div class="divider" style="margin-top:0;">
+      <div class="divider-line"></div>
+      <span class="divider-label">Casing</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field">
+      <div class="field-header"><label>Casing ID</label><span class="unit">inches</span></div>
+      <input type="number" id="casingID" inputmode="decimal" placeholder="6.276" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+    </div>
+
+    <!-- TUBING -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Tubing</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <span class="string-note note-lower" id="lowerNote">Single string (surface to bit)</span>
+
+    <div class="row-2">
+      <div class="field">
+        <div class="field-header"><label>Tbg OD</label><span class="unit">in</span></div>
+        <input type="number" id="tbgOD" inputmode="decimal" placeholder="2.375" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+      </div>
+      <div class="field">
+        <div class="field-header"><label>Tbg ID</label><span class="unit">in</span></div>
+        <input type="number" id="tbgID" inputmode="decimal" placeholder="1.995" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+      </div>
+    </div>
+
+    <!-- SPLIT STRING -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Split String</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Split String</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="splitToggle" onchange="toggleSplit();saveWellbore()">
+        <div class="toggle-track"></div>
+      </label>
+    </div>
+
+    <div class="collapsible" id="splitFields">
+      <div style="height:12px;"></div>
+      <span class="string-note note-upper" style="display:inline-block;margin-bottom:12px;">Upper string &mdash; surface to split depth</span>
+      <div class="row-3">
+        <div class="field">
+          <div class="field-header"><label>OD</label><span class="unit">in</span></div>
+          <input type="number" id="upperOD" inputmode="decimal" placeholder="2.875" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+        </div>
+        <div class="field">
+          <div class="field-header"><label>ID</label><span class="unit">in</span></div>
+          <input type="number" id="upperID" inputmode="decimal" placeholder="2.441" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+        </div>
+        <div class="field">
+          <div class="field-header"><label>Depth</label><span class="unit">ft</span></div>
+          <input type="number" id="splitDepth" inputmode="decimal" placeholder="9000" step="1" oninput="updateSetupStatus();saveWellbore()">
+        </div>
+      </div>
+    </div>
+
+    <!-- LINER -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Liner</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Liner Present</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="linerToggle" onchange="toggleLiner();saveWellbore()">
+        <div class="toggle-track"></div>
+      </label>
+    </div>
+
+    <div class="collapsible" id="linerFields">
+      <div style="height:12px;"></div>
+      <div class="row-2">
+        <div class="field">
+          <div class="field-header"><label>Liner Top</label><span class="unit">ft</span></div>
+          <input type="number" id="linerTop" inputmode="decimal" placeholder="10000" step="1" oninput="updateSetupStatus();saveWellbore()">
+        </div>
+        <div class="field">
+          <div class="field-header"><label>Liner ID</label><span class="unit">in</span></div>
+          <input type="number" id="linerID" inputmode="decimal" placeholder="4.892" step="0.001" oninput="updateSetupStatus();saveWellbore()">
+        </div>
+      </div>
+    </div>
+
+    <button class="clear-btn" onclick="clearWellbore()">&#x2715; Clear Wellbore Profile</button>
+  </div><!-- end wellbore tab -->
+
+</div><!-- end card -->
+
+<script>
+  // ── LOCALSTORAGE FIELD IDS ─────────────────────────────
+  const WB_FIELDS = ["casingID","tbgOD","tbgID","upperOD","upperID","splitDepth","linerTop","linerID"];
+  const WB_TOGGLES = ["splitToggle","linerToggle"];
+
+  function saveWellbore() {
+    WB_FIELDS.forEach(function(id) {
+      localStorage.setItem("wb_" + id, document.getElementById(id).value);
+    });
+    WB_TOGGLES.forEach(function(id) {
+      localStorage.setItem("wb_" + id, document.getElementById(id).checked ? "1" : "0");
+    });
+  }
+
+  function loadWellbore() {
+    WB_FIELDS.forEach(function(id) {
+      const v = localStorage.getItem("wb_" + id);
+      if (v !== null) document.getElementById(id).value = v;
+    });
+    WB_TOGGLES.forEach(function(id) {
+      const v = localStorage.getItem("wb_" + id);
+      if (v === "1") {
+        document.getElementById(id).checked = true;
+        if (id === "splitToggle") toggleSplit();
+        if (id === "linerToggle") toggleLiner();
+      }
+    });
+  }
+
+  function clearWellbore() {
+    if (!confirm("Clear all wellbore data and start fresh?")) return;
+    WB_FIELDS.forEach(function(id) {
+      document.getElementById(id).value = "";
+      localStorage.removeItem("wb_" + id);
+    });
+    WB_TOGGLES.forEach(function(id) {
+      document.getElementById(id).checked = false;
+      localStorage.removeItem("wb_" + id);
+    });
+    toggleSplit();
+    toggleLiner();
+    updateSetupStatus();
+  }
+
+  window.onload = () => {
+    const now = new Date();
+    let h = now.getHours();
+    const m = now.getMinutes().toString().padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    document.getElementById("timeSent").value = h + ":" + m + " " + ampm;
+    loadWellbore();
+    updateSetupStatus();
+  };
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab-pill").forEach(function(p, i) {
+      p.classList.toggle("active", (i === 0 ? "marker" : "wellbore") === name);
+    });
+    document.querySelectorAll(".tab-panel").forEach(function(p) {
+      p.classList.toggle("active", p.id === "tab-" + name);
+    });
+  }
+
+  function toggleSplit() {
+    const on = document.getElementById("splitToggle").checked;
+    document.getElementById("splitFields").className = on ? "collapsible open" : "collapsible";
+    document.getElementById("lowerNote").textContent = on
+      ? "Lower string — split depth to bit"
+      : "Single string (surface to bit)";
+    updateSetupStatus();
+  }
+
+  function toggleLiner() {
+    const on = document.getElementById("linerToggle").checked;
+    document.getElementById("linerFields").className = on ? "collapsible open" : "collapsible";
+    updateSetupStatus();
+  }
+
+  function updateSetupStatus() {
+    const cID = parseFloat(document.getElementById("casingID").value);
+    const tOD = parseFloat(document.getElementById("tbgOD").value);
+    const tID = parseFloat(document.getElementById("tbgID").value);
+    const hasSplit  = document.getElementById("splitToggle").checked;
+    const hasLiner  = document.getElementById("linerToggle").checked;
+
+    const baseOk = !isNaN(cID) && !isNaN(tOD) && !isNaN(tID) && cID > 0 && tOD > 0 && tID > 0;
+
+    let splitOk = true;
+    if (hasSplit) {
+      const uOD = parseFloat(document.getElementById("upperOD").value);
+      const uID = parseFloat(document.getElementById("upperID").value);
+      const sd  = parseFloat(document.getElementById("splitDepth").value);
+      splitOk = !isNaN(uOD) && !isNaN(uID) && !isNaN(sd) && uOD > 0 && uID > 0 && sd > 0;
+    }
+
+    let linerOk = true;
+    if (hasLiner) {
+      const lt  = parseFloat(document.getElementById("linerTop").value);
+      const lid = parseFloat(document.getElementById("linerID").value);
+      linerOk = !isNaN(lt) && !isNaN(lid) && lt > 0 && lid > 0;
+    }
+
+    const ready = baseOk && splitOk && linerOk;
+    document.getElementById("setupDot").className = ready ? "setup-dot ready" : "setup-dot";
+
+    let parts = [];
+    if (baseOk) {
+      parts.push(tOD + '" tbg in ' + cID + '" casing');
+    }
+    if (hasSplit && splitOk) {
+      const uOD = document.getElementById("upperOD").value;
+      const sd  = document.getElementById("splitDepth").value;
+      parts.push("split " + uOD + '" @ ' + sd + "'");
+    }
+    if (hasLiner && linerOk) {
+      const lt  = document.getElementById("linerTop").value;
+      const lid = document.getElementById("linerID").value;
+      parts.push("liner " + lid + '" @ ' + lt + "'");
+    }
+
+    const dot = document.getElementById("setupText");
+    if (ready && parts.length > 0) {
+      dot.textContent = parts.join(" · ");
+    } else if (!ready) {
+      dot.textContent = "Wellbore not configured — tap to set up";
+    }
+  }
+
+  function parseTime(str) {
+    const match = str.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+    let h = parseInt(match[1]);
+    const m = parseInt(match[2]);
+    const ampm = match[3].toUpperCase();
+    if (ampm === "PM" && h !== 12) h += 12;
+    if (ampm === "AM" && h === 12) h = 0;
+    if (h > 23 || m > 59) return null;
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  }
+
+  function formatTime(date) {
+    let h = date.getHours();
+    const m = date.getMinutes().toString().padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return h + ":" + m + " " + ampm;
+  }
+
+  function err(msg) {
+    document.getElementById("errorBox").textContent = msg;
+    document.getElementById("errorBox").className = "error-box show";
+  }
+
+  function annCap(holeID, pipeOD) { return (holeID * holeID - pipeOD * pipeOD) / 1029.4; }
+  function tbgCap(pipeID)          { return (pipeID  * pipeID)  / 1029.4; }
+
+  function calculate() {
+    document.getElementById("errorBox").className   = "error-box";
+    document.getElementById("resultBox").className  = "result-box";
+
+    // Core
+    const cID   = parseFloat(document.getElementById("casingID").value);
+    const lOD   = parseFloat(document.getElementById("tbgOD").value);
+    const lIDt  = parseFloat(document.getElementById("tbgID").value);
+    const dep   = parseFloat(document.getElementById("depth").value);
+    const pIn   = parseFloat(document.getElementById("pumpIn").value);
+    const pOut  = parseFloat(document.getElementById("pumpOut").value);
+    const sent  = parseTime(document.getElementById("timeSent").value);
+
+    if ([cID, lOD, lIDt, dep, pIn, pOut].some(function(v){ return isNaN(v) || v <= 0; }))
+      return err("All numeric fields required and must be > 0. Check Wellbore tab.");
+    if (!sent)
+      return err("Time format must be HH:MM AM or HH:MM PM");
+    if (lOD >= cID) return err("Tubing OD must be smaller than Casing ID.");
+    if (lIDt >= lOD) return err("Tubing ID must be smaller than Tubing OD.");
+
+    // Split
+    const hasSplit = document.getElementById("splitToggle").checked;
+    let uOD = 0, uID = 0, splitDep = 0;
+    if (hasSplit) {
+      uOD      = parseFloat(document.getElementById("upperOD").value);
+      uID      = parseFloat(document.getElementById("upperID").value);
+      splitDep = parseFloat(document.getElementById("splitDepth").value);
+      if ([uOD, uID, splitDep].some(function(v){ return isNaN(v) || v <= 0; }))
+        return err("Upper string OD, ID, and split depth required. Check Wellbore tab.");
+      if (uID >= uOD) return err("Upper string ID must be smaller than upper string OD.");
+      if (uOD >= cID) return err("Upper string OD must be smaller than Casing ID.");
+      if (lOD >= uOD) return err("Lower string OD should be smaller than upper string OD.");
+      if (splitDep >= dep) return err("Split depth must be shallower than current depth.");
+    }
+
+    // Liner
+    const hasLiner = document.getElementById("linerToggle").checked;
+    let lTop = 0, linerIDval = 0;
+    if (hasLiner) {
+      lTop       = parseFloat(document.getElementById("linerTop").value);
+      linerIDval = parseFloat(document.getElementById("linerID").value);
+      if ([lTop, linerIDval].some(function(v){ return isNaN(v) || v <= 0; }))
+        return err("Liner top and liner ID required. Check Wellbore tab.");
+      if (linerIDval >= cID) return err("Liner ID must be smaller than Casing ID.");
+      if (lOD >= linerIDval) return err("Lower tubing OD must be smaller than Liner ID.");
+    }
+
+    // DOWN LEG
+    let tbgVol = 0;
+    const downSegs = [];
+    if (!hasSplit) {
+      const v = tbgCap(lIDt) * dep;
+      tbgVol = v;
+      downSegs.push({ label: "Down 0–" + dep.toFixed(0) + " ft", vol: v });
+    } else {
+      const depUpper = Math.min(splitDep, dep);
+      const vU = tbgCap(uID) * depUpper;
+      tbgVol += vU;
+      downSegs.push({ label: "Down upper 0–" + depUpper.toFixed(0) + " ft", vol: vU });
+      if (dep > splitDep) {
+        const vL = tbgCap(lIDt) * (dep - splitDep);
+        tbgVol += vL;
+        downSegs.push({ label: "Down lower " + splitDep.toFixed(0) + "–" + dep.toFixed(0) + " ft", vol: vL });
+      }
+    }
+
+    // UP LEG — build critical depth list, walk intervals
+    const critSet = new Set([0, dep]);
+    if (hasSplit && splitDep < dep)  critSet.add(splitDep);
+    if (hasLiner && lTop < dep)      critSet.add(lTop);
+    const depths = Array.from(critSet).sort(function(a,b){ return a-b; });
+
+    let annVol = 0;
+    const upSegs = [];
+    for (let i = 0; i < depths.length - 1; i++) {
+      const d_top = depths[i];
+      const d_bot = depths[i + 1];
+      const mid   = (d_top + d_bot) / 2;
+      const pipeOD = (hasSplit && mid < splitDep) ? uOD : lOD;
+      const holeID = (hasLiner && mid > lTop)     ? linerIDval : cID;
+      const cap = annCap(holeID, pipeOD);
+      if (cap <= 0) return err("Geometry error: pipe OD ≥ hole ID between " + d_top.toFixed(0) + "–" + d_bot.toFixed(0) + " ft");
+      const v = cap * (d_bot - d_top);
+      annVol += v;
+      const hL = (hasLiner && mid > lTop) ? "liner" : "casing";
+      const pL = (hasSplit && mid < splitDep) ? uOD + '" upper' : lOD + '" lower';
+      upSegs.push({ label: "Up " + d_top.toFixed(0) + "–" + d_bot.toFixed(0) + " ft (" + pL + " in " + hL + ")", vol: v });
+    }
+
+    // RESULTS
+    const totalVol = tbgVol + annVol;
+    const minDown  = tbgVol / pIn;
+    const minUp    = annVol / pOut;
+    const totalMin = minDown + minUp;
+    const eta  = new Date(sent.getTime() + totalMin * 60 * 1000);
+    const hrs  = Math.floor(totalMin / 60);
+    const mins = Math.round(totalMin % 60);
+    const durStr = hrs > 0 ? hrs + "h " + mins + "m travel time" : mins + " min travel time";
+
+    document.getElementById("etaTime").textContent    = formatTime(eta);
+    document.getElementById("etaDuration").textContent = durStr;
+    document.getElementById("statTbg").textContent    = tbgVol.toFixed(2)   + " bbl";
+    document.getElementById("statAnn").textContent    = annVol.toFixed(2)   + " bbl";
+    document.getElementById("statTotal").textContent  = totalVol.toFixed(2) + " bbl";
+    document.getElementById("statRate").textContent   = ((pIn+pOut)/2).toFixed(2) + " BPM";
+
+    const allSegs = downSegs.concat(upSegs);
+    let segHTML = "";
+    if (allSegs.length > 1) {
+      segHTML = "<div class=\"seg-title\">Segment Breakdown</div>";
+      allSegs.forEach(function(s) {
+        segHTML += "<div class=\"seg-row\"><span class=\"seg-name\">" + s.label + "</span><span class=\"seg-val\">" + s.vol.toFixed(2) + " bbl</span></div>";
+      });
+    }
+    document.getElementById("segList").innerHTML = segHTML;
+    document.getElementById("resultBox").className = "result-box show";
+  }
+</script>
+</body>
+</html>
